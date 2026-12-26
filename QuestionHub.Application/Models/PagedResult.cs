@@ -1,5 +1,4 @@
-﻿
-namespace QuestionHub.Application.DTOs;
+﻿namespace QuestionHub.Application.Models;
 
 public class PagedResult<T>
 {

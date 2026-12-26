@@ -4,18 +4,24 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using QuestionHub.Api.Services;
+using QuestionHub.Application.Services;
 using QuestionHub.Infrastructure.Data;
 using QuestionHub.Infrastructure.Identity;
+using QuestionHub.Infrastructure.Services;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+string jwtKey = builder.Configuration["Jwt:Key"]
+    ?? throw new InvalidOperationException("JWT key is not configured.");
+string jwtIssuer = builder.Configuration["Jwt:Issuer"]
+    ?? throw new InvalidOperationException("JWT issuer is not configured.");
+string jwtAudience = builder.Configuration["Jwt:Audience"]
+    ?? throw new InvalidOperationException("JWT audience is not configured.");
+
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -40,7 +46,6 @@ builder.Services.AddDbContext<QuestionHubDbContext>(options =>
     )
 );
 builder.Services.AddProblemDetails();
-
 builder.Services
     .AddIdentityCore<ApplicationUser>(options =>
     {
@@ -54,16 +59,6 @@ builder.Services
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<QuestionHubDbContext>()
     .AddSignInManager();
-
-string jwtKey = builder.Configuration["Jwt:Key"]
-    ?? throw new InvalidOperationException("JWT key is not configured.");
-
-string jwtIssuer = builder.Configuration["Jwt:Issuer"]
-    ?? throw new InvalidOperationException("JWT issuer is not configured.");
-
-string jwtAudience = builder.Configuration["Jwt:Audience"]
-    ?? throw new InvalidOperationException("JWT audience is not configured.");
-
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -84,9 +79,11 @@ builder.Services
             ClockSkew = TimeSpan.Zero
         };
     });
-
 builder.Services.AddAuthorization();
-
+//service scoped
+builder.Services.AddScoped<
+    IQuestionService,
+    QuestionService>();
 
 var app = builder.Build();
 
