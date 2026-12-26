@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="QuestionHub.Api/QuestionHub.Api.csproj" />
+  <Project Path="QuestionHub.Application/QuestionHub.Application.csproj" />
+  <Project Path="QuestionHub.Infrastructure/QuestionHub.Infrastructure.csproj" />
+</Solution>

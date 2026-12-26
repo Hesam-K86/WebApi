@@ -1,0 +1,6 @@
+@QuestionHub.Api_HostAddress = http://localhost:5250
+
+GET {{QuestionHub.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
